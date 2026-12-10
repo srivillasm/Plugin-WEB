@@ -1,0 +1,74 @@
+:root {
+  --bg: #15171c; --panel: #1f232b; --btn: #2a2f38; --btn-hi: #353b46; --text: #d8dce3; --dim: #7d8590;
+  --accent: #4fc3a1; --cycle: #2f6f8a; --metro: #8a6a2a; --edit: #7d6bd6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+.bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; flex-wrap: wrap; }
+.top { background: var(--panel); }
+.brand { font-weight: 700; font-size: 17px; margin-right: 4px; }
+.status { color: var(--dim); font-size: 12px; flex: 1; min-width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+button, select, input[type=number] {
+  background: var(--btn); color: var(--text); border: 1px solid #3a404b; border-radius: 6px;
+  padding: 6px 10px; font: inherit; min-height: 34px; touch-action: manipulation;
+}
+button:hover, select:hover { background: var(--btn-hi); }
+button:disabled { opacity: 0.4; }
+button.primary { background: #2c5f52; border-color: #3b7d6b; }
+button.on { background: var(--cycle); border-color: #4aa0c4; }
+#metroBtn.on { background: var(--metro); border-color: #b98d3a; }
+input[type=number] { width: 72px; padding: 6px; }
+.chk, .rng { display: flex; align-items: center; gap: 4px; color: var(--dim); font-size: 13px; }
+.rng input { width: 90px; accent-color: var(--accent); }
+.chk input { accent-color: var(--accent); width: 18px; height: 18px; }
+.grp { display: inline-flex; gap: 3px; align-items: center; }
+
+#stage { position: relative; flex: 1; min-height: 200px; display: flex; }
+#roll { flex: 1; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+#lyricsPanel { width: 260px; background: var(--panel); padding: 8px 12px; overflow: auto; border-left: 1px solid #2a2f38; }
+#lyricsPanel h3 { margin: 4px 0 8px; font-size: 14px; color: var(--dim); }
+#lyricsPanel pre { white-space: pre-wrap; font: 14px/1.5 system-ui, sans-serif; margin: 0; }
+
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); }
+.overlay[hidden] { display: none; }
+.overlay .box { background: #000a; padding: 16px 24px; border-radius: 8px; text-align: center; }
+.spinner { width: 26px; height: 26px; margin: 10px auto 0; border: 3px solid #fff3; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.notebar { background: #262036; border-top: 1px solid #3d3360; }
+.notebar[hidden] { display: none; }
+.notelabel { color: #cbbdf5; font-weight: 600; margin-right: 6px; }
+.foot { min-height: 26px; padding: 3px 10px; background: var(--panel); font-size: 12px; color: var(--dim); justify-content: space-between; flex-wrap: nowrap; }
+.hover { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.editsinfo { white-space: nowrap; }
+
+.menu { position: fixed; z-index: 20; background: #262a33; border: 1px solid #3a404b; border-radius: 8px; padding: 4px 0; min-width: 220px; box-shadow: 0 6px 24px #0008; }
+.menu[hidden] { display: none; }
+.menu .hdr { padding: 6px 14px; color: var(--dim); font-size: 12px; }
+.menu button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 9px 14px; }
+.menu button:hover { background: var(--btn-hi); }
+.menu hr { border: 0; border-top: 1px solid #3a404b; margin: 4px 0; }
+
+.toast { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: #000d; padding: 8px 14px; border-radius: 8px; z-index: 30; max-width: 90vw; }
+.toast[hidden] { display: none; }
+
+dialog { background: var(--panel); color: var(--text); border: 1px solid #3a404b; border-radius: 10px; max-width: 640px; }
+dialog::backdrop { background: #0008; }
+dialog li { margin-bottom: 6px; }
+code { background: #0004; padding: 1px 4px; border-radius: 3px; }
+
+/* Celular: controles compactos */
+@media (max-width: 700px) {
+  .bar { gap: 4px; padding: 4px 6px; }
+  button, select, input[type=number] { padding: 5px 7px; min-height: 36px; font-size: 13px; }
+  .brand { display: none; }
+  .rng input { width: 64px; }
+  #lyricsPanel { position: absolute; right: 0; top: 0; bottom: 0; width: 70%; z-index: 5; }
+  #tuningSelect { max-width: 120px; }
+  #scaleSelect { max-width: 120px; }
+  .notebar button { padding: 5px 8px; }
+}

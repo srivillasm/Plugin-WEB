@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Seguridad: solo se carga código y datos de este mismo sitio (sin CDNs ni scripts externos) -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#15171c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Melodizador</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="bar top">
+    <span class="brand">Melodizador</span>
+    <select id="songSelect" title="Canción"></select>
+    <button id="openLocal" title="Abrir una canción desde este dispositivo (song.json + audio exportados desde el plugin)">Abrir…</button>
+    <input id="fileInput" type="file" multiple accept=".json,audio/*" hidden>
+    <input id="editsInput" type="file" accept=".json" hidden>
+    <span id="status" class="status"></span>
+    <button id="lyricsBtn" title="Ver la letra">Letra</button>
+    <button id="menuBtn" title="Más opciones" aria-haspopup="true">⋮</button>
+  </header>
+
+  <div class="bar controls">
+    <button id="playBtn" class="primary" title="Reproducir / parar (Espacio)">▶ Reproducir</button>
+    <button id="cycleBtn" title="Ciclo: arrastra en la regla de tiempo para elegir el tramo y actívalo aquí (Ctrl+L)">Ciclo</button>
+    <label class="chk" title="La vista avanza con la reproducción"><input id="followChk" type="checkbox" checked> Seguir</label>
+    <label class="rng">Voz <input id="voiceRange" type="range" min="0" max="1" step="0.01"></label>
+    <label class="rng">Guía <input id="guideRange" type="range" min="0" max="1" step="0.01"></label>
+    <span class="grp">
+      <button id="metroBtn" title="Metrónomo con el tempo estimado de cómo canta">♩ Metrónomo</button>
+      <input id="bpmInput" type="number" min="30" max="260" step="0.5" title="BPM">
+      <button id="bpmMenuBtn" title="Tempo estimado / doble / mitad">▾</button>
+      <select id="beatsSelect" title="Tiempos por compás"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="6">6/4</option></select>
+    </span>
+    <select id="scaleSelect" title="Escala: sus notas se resaltan en la grilla"></select>
+    <select id="tuningSelect" title="Afinación de referencia para asignar notas"></select>
+    <span class="grp zoom">
+      <button id="zoomOut" title="Alejar">−</button>
+      <button id="zoomIn" title="Acercar">+</button>
+      <button id="fitBtn" title="Ver toda la canción">⤢</button>
+    </span>
+  </div>
+
+  <main id="stage">
+    <canvas id="roll"></canvas>
+    <aside id="lyricsPanel" hidden>
+      <h3>Letra</h3>
+      <pre id="lyricsText"></pre>
+    </aside>
+    <div id="overlay" class="overlay"><div class="box"><div id="overlayText">Cargando…</div><div class="spinner"></div></div></div>
+  </main>
+
+  <div id="noteBar" class="bar notebar" hidden>
+    <span id="noteLabel" class="notelabel"></span>
+    <button id="nbUp" title="Subir un semitono">▲</button>
+    <button id="nbDown" title="Bajar un semitono">▼</button>
+    <button id="nbPlay" title="Escuchar la nota en bucle">🔁 Oír</button>
+    <button id="nbSplit" title="Partir en el marcador (o a la mitad)">Partir</button>
+    <button id="nbJoin" title="Unir con la siguiente">Unir →</button>
+    <button id="nbText" title="Cambiar la sílaba">Texto</button>
+    <button id="nbDelete" title="Quitar (ruido)">Quitar</button>
+    <button id="nbRestore" title="Volver a la del análisis">Restaurar</button>
+    <button id="nbClose" title="Cerrar">✕</button>
+  </div>
+
+  <footer class="bar foot"><span id="hover" class="hover"></span><span id="editsInfo" class="editsinfo"></span></footer>
+
+  <div id="menu" class="menu" hidden role="menu"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <dialog id="helpDlg">
+    <h3>Cómo se usa</h3>
+    <ul>
+      <li><b>Reproducir</b>: voz original + guía (las notas) + metrónomo opcional. Toca la regla de tiempo para reproducir desde ahí.</li>
+      <li><b>Ciclo</b>: arrastra en la regla para elegir un tramo y actívalo con <b>Ciclo</b>. Arrastra los bordes blancos para ajustarlo.</li>
+      <li><b>Teclado</b>: toca una tecla para oír solo esa nota (para practicarla).</li>
+      <li><b>Mover la vista</b>: arrastra un hueco · dos dedos = zoom (horizontal = tiempo, vertical = notas) · en PC: rueda, Ctrl+rueda = zoom.</li>
+      <li><b>Editar</b>: toca una nota para seleccionarla (barra de abajo: ▲▼, partir, unir, texto, quitar). Luego arrástrala: arriba/abajo = altura, a los lados = tiempo. Arrastra su borde para estirarla (si está pegada a otra, mueve el corte).
+        En PC: arrastrar directo, clic derecho = menú, doble clic en hueco = nota nueva. En el celular: mantener pulsado = menú, doble toque = nota nueva.</li>
+      <li>Tus correcciones se guardan en este navegador. Menú ⋮ → exportar MIDI o exportar/importar correcciones (mismo formato que el plugin).</li>
+      <li><b>Agregar canciones</b>: en el plugin, <i>Canciones → Exportar para la versión web</i> en la carpeta <code>web/songs</code> del proyecto, y luego commit + push. O ábrela directo aquí con <b>Abrir…</b> (song.json + audio).</li>
+    </ul>
+    <button id="helpClose">Entendido</button>
+  </dialog>
+</body>
+</html>
