@@ -2,8 +2,11 @@
 
 Versión liviana para practicar desde el celular o cualquier navegador: piano roll con las notas y sílabas,
 voz original + guía, ciclo, metrónomo, tecla que suena, y edición de notas (mismo formato de correcciones que el plugin).
-Sin servidor ni dependencias externas: HTML + JS (módulos ES) estáticos, publicados con GitHub Pages
-(`.github/workflows/pages.yml` sube **solo** esta carpeta).
+Sin servidor ni dependencias externas: HTML + JS (módulos ES) estáticos, publicados con GitHub Pages:
+**https://srivillasm.github.io/Plugin-WEB/**
+
+El código vive en `web/` del repo privado del plugin; `tools/web/publicar.ps1` copia esta carpeta (y solo esta)
+al repo público `Plugin-WEB`, cuyo workflow (`.github/workflows/pages.yml`) la publica.
 
 La web **no analiza audio** (eso lo hace el plugin, con su DSP en C++ y el modelo fonético): carga el análisis ya hecho.
 
@@ -30,7 +33,7 @@ web/
 1. En el plugin: **♪ Canciones → Exportar para la versión web…** y elige la carpeta `web\songs` del proyecto.
    Crea `web\songs\<nombre>\` con `song.json` (análisis + tus correcciones + ajustes) y `audio.mp3`
    (mono 96 kbps, necesita `ffmpeg` en el PATH; si no, deja `audio.wav`), y la añade a `songs/index.json`.
-2. `git add web && git commit -m "Canción X" && git push` → GitHub Actions la publica en ~1 minuto.
+2. `git add web && git commit -m "Canción X" && git push` y luego `.\tools\web\publicar.ps1` → en ~1 minuto está en línea.
 
 Sin el plugin abierto (desde la terminal):
 `melodizador_snapshot <voz.wav> x.png --lyrics letra.txt --title "Mi canción" --export-web web\songs\mi-cancion`
